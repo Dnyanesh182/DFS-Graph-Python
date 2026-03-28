@@ -1,70 +1,59 @@
-# UC6 – Find path between two nodes using DFS
+# UC7 – Analyze time and space complexity of DFS with different graph sizes
 
-from typing import Dict, List, Set, Optional
+from typing import Dict, List, Set
+import time
 
 
 class Graph:
-    """Graph implementation to find path using DFS."""
+    """Graph for DFS complexity analysis."""
 
-    def __init__(self) -> None:
-        self.adj_list: Dict[int, List[int]] = {}
+    def __init__(self, vertices: int) -> None:
+        self.adj_list: Dict[int, List[int]] = {i: [] for i in range(vertices)}
 
     def add_edge(self, u: int, v: int) -> None:
-        """Add undirected edge."""
-        self.adj_list.setdefault(u, []).append(v)
-        self.adj_list.setdefault(v, []).append(u)
+        self.adj_list[u].append(v)
+        self.adj_list[v].append(u)
 
-    def find_path(self, start: int, target: int) -> Optional[List[int]]:
-        """
-        Find path between two nodes using DFS.
-
-        :param start: Source node
-        :param target: Destination node
-        :return: Path list or None
-        """
+    def dfs(self, start: int) -> int:
         visited: Set[int] = set()
-        path: List[int] = []
+        self._dfs_recursive(start, visited)
+        return len(visited)
 
-        if self._dfs(start, target, visited, path):
-            return path
-        return None
-
-    def _dfs(
-        self, node: int, target: int, visited: Set[int], path: List[int]
-    ) -> bool:
-        """Recursive DFS helper with backtracking."""
+    def _dfs_recursive(self, node: int, visited: Set[int]) -> None:
         visited.add(node)
-        path.append(node)
-
-        if node == target:
-            return True
-
-        for neighbor in self.adj_list.get(node, []):
+        for neighbor in self.adj_list[node]:
             if neighbor not in visited:
-                if self._dfs(neighbor, target, visited, path):
-                    return True
+                self._dfs_recursive(neighbor, visited)
 
-        path.pop()  # backtrack
-        return False
+
+def generate_graph(size: int) -> Graph:
+    """Generate a simple connected graph."""
+    graph = Graph(size)
+    for i in range(size - 1):
+        graph.add_edge(i, i + 1)
+    return graph
+
+
+def analyze_performance(sizes: List[int]) -> None:
+    """Analyze DFS performance."""
+    for size in sizes:
+        graph = generate_graph(size)
+
+        start_time = time.time()
+        space_used = graph.dfs(0)
+        end_time = time.time()
+
+        print(
+            f"Nodes: {size}, Time: {end_time - start_time:.6f}s, Space (visited): {space_used}"
+        )
 
 
 def main() -> None:
     """Main execution function."""
-    graph = Graph()
+    sizes: List[int] = [10, 100, 1000, 5000]
 
-    graph.add_edge(0, 1)
-    graph.add_edge(0, 2)
-    graph.add_edge(1, 3)
-    graph.add_edge(2, 4)
-
-    print("Adjacency List:", graph.adj_list)
-
-    path = graph.find_path(0, 4)
-
-    if path:
-        print("Path found:", path)
-    else:
-        print("No path found")
+    print("DFS Complexity Analysis:")
+    analyze_performance(sizes)
 
 
 if __name__ == "__main__":
