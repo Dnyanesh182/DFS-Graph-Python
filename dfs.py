@@ -1,10 +1,10 @@
-# UC9 – Detect cycle in graph using DFS
+# UC10 – Refactor DFS implementation using clean code practices and reusable functions
 
 from typing import Dict, List, Set
 
 
 class Graph:
-    """Graph implementation for cycle detection using DFS."""
+    """Refactored Graph with reusable DFS methods."""
 
     def __init__(self) -> None:
         self.adj_list: Dict[int, List[int]] = {}
@@ -14,45 +14,58 @@ class Graph:
         self.adj_list.setdefault(u, []).append(v)
         self.adj_list.setdefault(v, []).append(u)
 
-    def has_cycle(self) -> bool:
-        """Detect cycle in graph using DFS."""
+    def dfs(self, start: int) -> List[int]:
+        """
+        Perform DFS from a starting node.
+
+        :param start: Starting node
+        :return: Traversal list
+        """
+        if start not in self.adj_list:
+            return []
+
         visited: Set[int] = set()
+        result: List[int] = []
+        self._dfs_traverse(start, visited, result)
+        return result
+
+    def dfs_all(self) -> List[int]:
+        """
+        Perform DFS for entire graph (handles disconnected graphs).
+
+        :return: Full traversal list
+        """
+        visited: Set[int] = set()
+        traversal: List[int] = []
 
         for node in self.adj_list:
             if node not in visited:
-                if self._dfs_cycle(node, visited, -1):
-                    return True
-        return False
+                self._dfs_traverse(node, visited, traversal)
 
-    def _dfs_cycle(self, node: int, visited: Set[int], parent: int) -> bool:
-        """Recursive DFS helper for cycle detection."""
+        return traversal
+
+    def _dfs_traverse(self, node: int, visited: Set[int], result: List[int]) -> None:
+        """Reusable DFS traversal logic."""
         visited.add(node)
+        result.append(node)
 
         for neighbor in self.adj_list[node]:
             if neighbor not in visited:
-                if self._dfs_cycle(neighbor, visited, node):
-                    return True
-            elif neighbor != parent:
-                return True  # cycle detected
-
-        return False
+                self._dfs_traverse(neighbor, visited, result)
 
 
 def main() -> None:
     """Main execution function."""
     graph = Graph()
 
-    # Create graph with cycle
     graph.add_edge(0, 1)
-    graph.add_edge(1, 2)
-    graph.add_edge(2, 0)  # cycle
+    graph.add_edge(0, 2)
+    graph.add_edge(3, 4)  # disconnected component
 
     print("Adjacency List:", graph.adj_list)
 
-    if graph.has_cycle():
-        print("Cycle detected in graph")
-    else:
-        print("No cycle detected")
+    print("DFS from node 0:", graph.dfs(0))
+    print("Full DFS traversal:", graph.dfs_all())
 
 
 if __name__ == "__main__":
