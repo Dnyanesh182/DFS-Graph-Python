@@ -1,62 +1,60 @@
-# UC2 – Implement DFS traversal using iterative approach with stack
+# UC3 – Handle disconnected graph using DFS
 
 from typing import Dict, List, Set
 
 
 class Graph:
-    """Graph implementation for iterative DFS."""
+    """Graph implementation supporting DFS on disconnected components."""
 
     def __init__(self) -> None:
         self.adj_list: Dict[int, List[int]] = {}
 
     def add_edge(self, u: int, v: int) -> None:
-        """Add edge (undirected)."""
+        """Add undirected edge."""
         self.adj_list.setdefault(u, []).append(v)
         self.adj_list.setdefault(v, []).append(u)
 
-    def dfs(self, start: int) -> List[int]:
+    def dfs_all(self) -> List[int]:
         """
-        Perform DFS using stack.
+        Perform DFS traversal for all components.
 
-        :param start: Starting node
-        :return: DFS traversal order
+        :return: Full traversal list
         """
-        if start not in self.adj_list:
-            return []
-
         visited: Set[int] = set()
-        stack: List[int] = [start]
         traversal: List[int] = []
 
-        while stack:
-            node = stack.pop()
-
+        for node in self.adj_list:
             if node not in visited:
-                visited.add(node)
-                traversal.append(node)
-
-                # Add neighbors in reverse for consistent order
-                for neighbor in reversed(self.adj_list[node]):
-                    if neighbor not in visited:
-                        stack.append(neighbor)
+                self._dfs(node, visited, traversal)
 
         return traversal
+
+    def _dfs(self, node: int, visited: Set[int], traversal: List[int]) -> None:
+        """Recursive DFS helper."""
+        visited.add(node)
+        traversal.append(node)
+
+        for neighbor in self.adj_list[node]:
+            if neighbor not in visited:
+                self._dfs(neighbor, visited, traversal)
 
 
 def main() -> None:
     """Main execution function."""
     graph = Graph()
 
+    # Component 1
     graph.add_edge(0, 1)
-    graph.add_edge(0, 2)
-    graph.add_edge(1, 3)
-    graph.add_edge(2, 4)
+    graph.add_edge(1, 2)
+
+    # Component 2
+    graph.add_edge(3, 4)
 
     print("Adjacency List:", graph.adj_list)
 
-    traversal = graph.dfs(0)
+    traversal = graph.dfs_all()
 
-    print("DFS Traversal (Iterative):", traversal)
+    print("DFS Traversal (All Components):", traversal)
 
 
 if __name__ == "__main__":
