@@ -1,53 +1,70 @@
-# UC5 – Apply DFS on tree structure (preorder traversal)
+# UC6 – Find path between two nodes using DFS
 
-from typing import Optional, List
-
-
-class TreeNode:
-    """Binary Tree Node."""
-
-    def __init__(self, value: int) -> None:
-        self.value = value
-        self.left: Optional["TreeNode"] = None
-        self.right: Optional["TreeNode"] = None
+from typing import Dict, List, Set, Optional
 
 
-class BinaryTree:
-    """Binary Tree with DFS preorder traversal."""
+class Graph:
+    """Graph implementation to find path using DFS."""
 
-    @staticmethod
-    def preorder(root: Optional[TreeNode]) -> List[int]:
+    def __init__(self) -> None:
+        self.adj_list: Dict[int, List[int]] = {}
+
+    def add_edge(self, u: int, v: int) -> None:
+        """Add undirected edge."""
+        self.adj_list.setdefault(u, []).append(v)
+        self.adj_list.setdefault(v, []).append(u)
+
+    def find_path(self, start: int, target: int) -> Optional[List[int]]:
         """
-        Perform DFS preorder traversal.
+        Find path between two nodes using DFS.
 
-        :param root: Root node
-        :return: Preorder traversal list
+        :param start: Source node
+        :param target: Destination node
+        :return: Path list or None
         """
-        traversal: List[int] = []
-        BinaryTree._dfs(root, traversal)
-        return traversal
+        visited: Set[int] = set()
+        path: List[int] = []
 
-    @staticmethod
-    def _dfs(node: Optional[TreeNode], traversal: List[int]) -> None:
-        """Recursive DFS helper."""
-        if not node:
-            return
+        if self._dfs(start, target, visited, path):
+            return path
+        return None
 
-        traversal.append(node.value)  # Root
-        BinaryTree._dfs(node.left, traversal)  # Left
-        BinaryTree._dfs(node.right, traversal)  # Right
+    def _dfs(
+        self, node: int, target: int, visited: Set[int], path: List[int]
+    ) -> bool:
+        """Recursive DFS helper with backtracking."""
+        visited.add(node)
+        path.append(node)
+
+        if node == target:
+            return True
+
+        for neighbor in self.adj_list.get(node, []):
+            if neighbor not in visited:
+                if self._dfs(neighbor, target, visited, path):
+                    return True
+
+        path.pop()  # backtrack
+        return False
 
 
 def main() -> None:
     """Main execution function."""
-    # Create tree
-    root = TreeNode(1)
-    root.left = TreeNode(2)
-    root.right = TreeNode(3)
-    root.left.left = TreeNode(4)
-    root.left.right = TreeNode(5)
+    graph = Graph()
 
-    print("Preorder Traversal:", BinaryTree.preorder(root))
+    graph.add_edge(0, 1)
+    graph.add_edge(0, 2)
+    graph.add_edge(1, 3)
+    graph.add_edge(2, 4)
+
+    print("Adjacency List:", graph.adj_list)
+
+    path = graph.find_path(0, 4)
+
+    if path:
+        print("Path found:", path)
+    else:
+        print("No path found")
 
 
 if __name__ == "__main__":
