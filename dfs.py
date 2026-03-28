@@ -1,61 +1,53 @@
-# UC4 – Count number of nodes visited during DFS traversal
+# UC5 – Apply DFS on tree structure (preorder traversal)
 
-from typing import Dict, List, Set, Tuple
+from typing import Optional, List
 
 
-class Graph:
-    """Graph implementation with DFS node counting."""
+class TreeNode:
+    """Binary Tree Node."""
 
-    def __init__(self) -> None:
-        self.adj_list: Dict[int, List[int]] = {}
+    def __init__(self, value: int) -> None:
+        self.value = value
+        self.left: Optional["TreeNode"] = None
+        self.right: Optional["TreeNode"] = None
 
-    def add_edge(self, u: int, v: int) -> None:
-        """Add undirected edge."""
-        self.adj_list.setdefault(u, []).append(v)
-        self.adj_list.setdefault(v, []).append(u)
 
-    def dfs(self, start: int) -> Tuple[List[int], int]:
+class BinaryTree:
+    """Binary Tree with DFS preorder traversal."""
+
+    @staticmethod
+    def preorder(root: Optional[TreeNode]) -> List[int]:
         """
-        Perform DFS traversal and count visited nodes.
+        Perform DFS preorder traversal.
 
-        :param start: Starting node
-        :return: (traversal list, node count)
+        :param root: Root node
+        :return: Preorder traversal list
         """
-        if start not in self.adj_list:
-            return [], 0
-
-        visited: Set[int] = set()
         traversal: List[int] = []
+        BinaryTree._dfs(root, traversal)
+        return traversal
 
-        self._dfs(start, visited, traversal)
-
-        return traversal, len(visited)
-
-    def _dfs(self, node: int, visited: Set[int], traversal: List[int]) -> None:
+    @staticmethod
+    def _dfs(node: Optional[TreeNode], traversal: List[int]) -> None:
         """Recursive DFS helper."""
-        visited.add(node)
-        traversal.append(node)
+        if not node:
+            return
 
-        for neighbor in self.adj_list[node]:
-            if neighbor not in visited:
-                self._dfs(neighbor, visited, traversal)
+        traversal.append(node.value)  # Root
+        BinaryTree._dfs(node.left, traversal)  # Left
+        BinaryTree._dfs(node.right, traversal)  # Right
 
 
 def main() -> None:
     """Main execution function."""
-    graph = Graph()
+    # Create tree
+    root = TreeNode(1)
+    root.left = TreeNode(2)
+    root.right = TreeNode(3)
+    root.left.left = TreeNode(4)
+    root.left.right = TreeNode(5)
 
-    graph.add_edge(0, 1)
-    graph.add_edge(0, 2)
-    graph.add_edge(1, 3)
-    graph.add_edge(2, 4)
-
-    print("Adjacency List:", graph.adj_list)
-
-    traversal, count = graph.dfs(0)
-
-    print("DFS Traversal:", traversal)
-    print("Total Nodes Visited:", count)
+    print("Preorder Traversal:", BinaryTree.preorder(root))
 
 
 if __name__ == "__main__":
