@@ -1,10 +1,10 @@
-# UC3 – Handle disconnected graph using DFS
+# UC4 – Count number of nodes visited during DFS traversal
 
-from typing import Dict, List, Set
+from typing import Dict, List, Set, Tuple
 
 
 class Graph:
-    """Graph implementation supporting DFS on disconnected components."""
+    """Graph implementation with DFS node counting."""
 
     def __init__(self) -> None:
         self.adj_list: Dict[int, List[int]] = {}
@@ -14,20 +14,22 @@ class Graph:
         self.adj_list.setdefault(u, []).append(v)
         self.adj_list.setdefault(v, []).append(u)
 
-    def dfs_all(self) -> List[int]:
+    def dfs(self, start: int) -> Tuple[List[int], int]:
         """
-        Perform DFS traversal for all components.
+        Perform DFS traversal and count visited nodes.
 
-        :return: Full traversal list
+        :param start: Starting node
+        :return: (traversal list, node count)
         """
+        if start not in self.adj_list:
+            return [], 0
+
         visited: Set[int] = set()
         traversal: List[int] = []
 
-        for node in self.adj_list:
-            if node not in visited:
-                self._dfs(node, visited, traversal)
+        self._dfs(start, visited, traversal)
 
-        return traversal
+        return traversal, len(visited)
 
     def _dfs(self, node: int, visited: Set[int], traversal: List[int]) -> None:
         """Recursive DFS helper."""
@@ -43,18 +45,17 @@ def main() -> None:
     """Main execution function."""
     graph = Graph()
 
-    # Component 1
     graph.add_edge(0, 1)
-    graph.add_edge(1, 2)
-
-    # Component 2
-    graph.add_edge(3, 4)
+    graph.add_edge(0, 2)
+    graph.add_edge(1, 3)
+    graph.add_edge(2, 4)
 
     print("Adjacency List:", graph.adj_list)
 
-    traversal = graph.dfs_all()
+    traversal, count = graph.dfs(0)
 
-    print("DFS Traversal (All Components):", traversal)
+    print("DFS Traversal:", traversal)
+    print("Total Nodes Visited:", count)
 
 
 if __name__ == "__main__":
