@@ -1,22 +1,22 @@
-# UC1 – Implement DFS traversal on a graph using recursion (adjacency list)
+# UC2 – Implement DFS traversal using iterative approach with stack
 
 from typing import Dict, List, Set
 
 
 class Graph:
-    """Graph implementation using adjacency list."""
+    """Graph implementation for iterative DFS."""
 
     def __init__(self) -> None:
         self.adj_list: Dict[int, List[int]] = {}
 
     def add_edge(self, u: int, v: int) -> None:
-        """Add edge to graph (undirected)."""
+        """Add edge (undirected)."""
         self.adj_list.setdefault(u, []).append(v)
         self.adj_list.setdefault(v, []).append(u)
 
     def dfs(self, start: int) -> List[int]:
         """
-        Perform DFS traversal using recursion.
+        Perform DFS using stack.
 
         :param start: Starting node
         :return: DFS traversal order
@@ -25,19 +25,22 @@ class Graph:
             return []
 
         visited: Set[int] = set()
+        stack: List[int] = [start]
         traversal: List[int] = []
 
-        self._dfs_recursive(start, visited, traversal)
+        while stack:
+            node = stack.pop()
+
+            if node not in visited:
+                visited.add(node)
+                traversal.append(node)
+
+                # Add neighbors in reverse for consistent order
+                for neighbor in reversed(self.adj_list[node]):
+                    if neighbor not in visited:
+                        stack.append(neighbor)
+
         return traversal
-
-    def _dfs_recursive(self, node: int, visited: Set[int], traversal: List[int]) -> None:
-        """Recursive DFS helper."""
-        visited.add(node)
-        traversal.append(node)
-
-        for neighbor in self.adj_list[node]:
-            if neighbor not in visited:
-                self._dfs_recursive(neighbor, visited, traversal)
 
 
 def main() -> None:
@@ -53,7 +56,7 @@ def main() -> None:
 
     traversal = graph.dfs(0)
 
-    print("DFS Traversal:", traversal)
+    print("DFS Traversal (Iterative):", traversal)
 
 
 if __name__ == "__main__":
